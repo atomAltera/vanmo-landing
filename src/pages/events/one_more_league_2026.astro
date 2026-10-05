@@ -21,6 +21,7 @@ const rounds = [
     theme: 'Убийство в Восточном Экспрессе',
     themeKnown: true,
     dateLabel: '29 августа 2026',
+    dateNote: null,
     players: 10,
     games: 8,
     advance: 2,
@@ -35,25 +36,27 @@ const rounds = [
     theme: 'Этюд в багровых тонах',
     themeKnown: true,
     dateLabel: '6 сентября 2026',
+    dateNote: null,
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'available' as const,
-    registrationUrl: 'https://imafia.org/tournament/1889',
-    resultsUrl: null,
+    registration: 'results' as const,
+    registrationUrl: null,
+    resultsUrl: 'https://imafia.org/tournament/1889#tournament-tables',
   },
   {
     type: 'qualifier' as const,
     number: 3,
     title: 'Серия 3',
-    theme: null,
-    themeKnown: false,
-    dateLabel: null,
+    theme: 'Знак четырёх',
+    themeKnown: true,
+    dateLabel: '7–8 октября 2026',
+    dateNote: 'по 4 игры в день',
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'not-available' as const,
-    registrationUrl: null,
+    registration: 'available' as const,
+    registrationUrl: 'https://imafia.org/tournament/1954',
     resultsUrl: null,
   },
   {
@@ -63,6 +66,7 @@ const rounds = [
     theme: null,
     themeKnown: false,
     dateLabel: null,
+    dateNote: null,
     players: 10,
     games: 8,
     advance: 2,
@@ -77,6 +81,7 @@ const rounds = [
     theme: null,
     themeKnown: false,
     dateLabel: null,
+    dateNote: null,
     players: 10,
     games: 8,
     advance: 2,
@@ -91,6 +96,7 @@ const rounds = [
     theme: null,
     themeKnown: false,
     dateLabel: finalDates,
+    dateNote: null,
     players: 10,
     games: 14,
     advance: null,
@@ -250,6 +256,7 @@ const ogImage = Astro.site
             </div>
             <div class={`round-row__date${round.dateLabel ? '' : ' round-row__date--unknown'}`}>
               {round.dateLabel ?? 'Дата будет объявлена'}
+              {round.dateNote && <span class="round-row__date-note">{round.dateNote}</span>}
             </div>
             <div class="round-row__info">
               {round.players} игроков · {round.games} игр
@@ -609,17 +616,20 @@ const ogImage = Astro.site
   }
 
   /* ── ROUNDS LIST ── */
+  /* the columns live on the list and every row is a subgrid of it, so the
+     date / info / CTA cells line up across rows whatever their content */
   .rounds-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1.75rem 1fr auto auto auto;
+    column-gap: 2rem;
     border-top: 1px solid var(--border);
   }
 
   .round-row {
     display: grid;
-    grid-template-columns: 1.75rem 1fr auto auto auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 2rem;
     padding: 1.375rem 0;
     border-bottom: 1px solid var(--border);
   }
@@ -667,6 +677,13 @@ const ogImage = Astro.site
   .round-row__date--unknown {
     color: var(--text-dim);
     font-weight: 400;
+  }
+
+  .round-row__date-note {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--text-dim);
   }
 
   .round-row__info {
@@ -727,6 +744,18 @@ const ogImage = Astro.site
   }
 
   /* ── RESPONSIVE ── */
+  /* shared columns can't shrink row by row, so drop the info column before
+     the CTA gets pushed off the edge */
+  @media (max-width: 1023px) {
+    .rounds-list {
+      grid-template-columns: 1.75rem 1fr auto auto;
+    }
+
+    .round-row__info {
+      display: none;
+    }
+  }
+
   @media (max-width: 768px) {
     .event-hero {
       padding: 5rem 0 3.5rem;
@@ -744,6 +773,11 @@ const ogImage = Astro.site
       transform: rotate(90deg);
     }
 
+    .rounds-list {
+      display: flex;
+      flex-direction: column;
+    }
+
     .round-row {
       grid-template-columns: 1.75rem 1fr;
       grid-template-rows: auto auto auto;
@@ -753,10 +787,6 @@ const ogImage = Astro.site
     .round-row__date {
       grid-column: 2;
       padding-top: 0.1rem;
-    }
-
-    .round-row__info {
-      display: none;
     }
 
     .round-row__cta {
