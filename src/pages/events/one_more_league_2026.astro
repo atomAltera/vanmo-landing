@@ -13,6 +13,8 @@ const prizes = [
   { label: '3 место', amount: '100 EUR' },
 ];
 
+const finalResultsUrl = 'https://imafia.org/tournament/1754';
+
 const rounds = [
   {
     type: 'qualifier' as const,
@@ -25,8 +27,6 @@ const rounds = [
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'results' as const,
-    registrationUrl: null,
     resultsUrl: 'https://imafia.org/tournament/1755#tournament-tables',
   },
   {
@@ -40,8 +40,6 @@ const rounds = [
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'results' as const,
-    registrationUrl: null,
     resultsUrl: 'https://imafia.org/tournament/1889#tournament-tables',
   },
   {
@@ -55,9 +53,7 @@ const rounds = [
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'available' as const,
-    registrationUrl: 'https://imafia.org/tournament/1954',
-    resultsUrl: null,
+    resultsUrl: finalResultsUrl,
   },
   {
     type: 'qualifier' as const,
@@ -70,8 +66,6 @@ const rounds = [
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'not-available' as const,
-    registrationUrl: null,
     resultsUrl: null,
   },
   {
@@ -85,8 +79,6 @@ const rounds = [
     players: 10,
     games: 8,
     advance: 2,
-    registration: 'not-available' as const,
-    registrationUrl: null,
     resultsUrl: null,
   },
   {
@@ -100,13 +92,10 @@ const rounds = [
     players: 10,
     games: 14,
     advance: null,
-    registration: 'not-available' as const,
-    registrationUrl: null,
-    resultsUrl: null,
+    resultsUrl: finalResultsUrl,
   },
 ];
 
-const activeRound = rounds.find(r => r.registration === 'available') ?? null;
 const qualifiers = rounds.filter(r => r.type === 'qualifier');
 const finalRound = rounds.find(r => r.type === 'final')!;
 
@@ -139,12 +128,7 @@ const ogImage = Astro.site
       <div class="event-hero__tags">
         <span class="hero-tag hero-tag--type">Турнир</span>
         <span class="hero-tag hero-tag--level">iMafia Bronze</span>
-        {activeRound && (
-          <span class="hero-tag hero-tag--live">
-            <span class="hero-tag__dot"></span>
-            {activeRound.title} · регистрация открыта
-          </span>
-        )}
+        <span class="hero-tag hero-tag--live">Турнир завершён</span>
       </div>
 
       <div class="event-hero__stats">
@@ -158,26 +142,15 @@ const ogImage = Astro.site
             <span class="event-stat__value">{entryFee}</span>
             <span class="event-stat__label">вход в серию</span>
           </div>
-          {activeRound && (
-            <>
-              <div class="event-stat-divider" aria-hidden="true">◆</div>
-              <div class="event-stat">
-                <span class="event-stat__value event-stat__value--active">{activeRound.title}</span>
-                <span class="event-stat__label">открыта регистрация</span>
-              </div>
-            </>
-          )}
         </div>
-        {activeRound && (
-          <a
-            href={activeRound.registrationUrl!}
-            class="btn-primary event-cta-btn"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Зарегистрироваться на Серию {activeRound.number}
-          </a>
-        )}
+        <a
+          href={finalResultsUrl}
+          class="btn-primary event-cta-btn"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Результаты финала
+        </a>
       </div>
 
       <div class="event-hero__info">
@@ -186,8 +159,7 @@ const ogImage = Astro.site
             <p class="event-kicker">О турнире</p>
             <p class="event-hero__description">
               One More League — серийный турнир по мафии с детективной тематикой.
-              Пять отборочных серий определят десятерых финалистов, которые сразятся
-              за призовой фонд в двухдневном финале. Все игры транслируются на YouTube.
+              Формат турнира — пять отборочных серий и двухдневный финал на десять игроков.
             </p>
             <p class="event-hero__meta">
               Трансляции: <a href="https://www.youtube.com/@iMafia" target="_blank" rel="noopener noreferrer" class="event-hero__link">YouTube · iMafia</a><br />
@@ -251,11 +223,11 @@ const ogImage = Astro.site
               <span class="round-row__label">{round.title}</span>
               {round.themeKnown
                 ? <em class="round-row__theme font-display">{round.theme}</em>
-                : <span class="round-row__theme-unknown">Тематика будет объявлена</span>
+                : <span class="round-row__theme-unknown">Тема не указана</span>
               }
             </div>
             <div class={`round-row__date${round.dateLabel ? '' : ' round-row__date--unknown'}`}>
-              {round.dateLabel ?? 'Дата будет объявлена'}
+              {round.dateLabel ?? 'Дата не указана'}
               {round.dateNote && <span class="round-row__date-note">{round.dateNote}</span>}
             </div>
             <div class="round-row__info">
@@ -263,34 +235,18 @@ const ogImage = Astro.site
               {round.advance != null && <> · топ‑{round.advance} в финал</>}
             </div>
             <div class="round-row__cta">
-              {round.registration === 'available' && (
+              {round.resultsUrl && (
                 <a
-                  href={round.registrationUrl!}
-                  class="btn-primary round-cta-btn"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Зарегистрироваться
-                </a>
-              )}
-              {round.registration === 'results' && (
-                <a
-                  href={round.resultsUrl!}
+                  href={round.resultsUrl}
                   class="btn-secondary round-cta-btn"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Посмотреть результаты
+                  {round.resultsUrl === finalResultsUrl ? 'Результаты финала' : 'Посмотреть результаты'}
                 </a>
               )}
-              {round.registration === 'past' && (
+              {round.number === 3 && (
                 <span class="round-badge round-badge--closed">Завершена</span>
-              )}
-              {round.registration === 'not-available' && round.type === 'qualifier' && (
-                <span class="round-badge round-badge--pending">Регистрация откроется позже</span>
-              )}
-              {round.registration === 'not-available' && round.type === 'final' && (
-                <span class="round-badge round-badge--invite">По итогам серий</span>
               )}
             </div>
           </div>

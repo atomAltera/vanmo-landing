@@ -23,45 +23,24 @@ function imafiaLinks(html) {
   }));
 }
 
-const registrationLinks = (html) =>
-  imafiaLinks(html).filter((link) => link.text.startsWith('Зарегистрироваться'));
-const resultsLinks = (html) =>
-  imafiaLinks(html).filter((link) => link.text === 'Посмотреть результаты');
-const openSeries = (html) =>
-  [...html.matchAll(/Зарегистрироваться на Серию (\d+)/g)].map(([, n]) => n);
+for (const [page, html] of Object.entries({ landing, eventPage })) {
+  test(page + ' marks the tournament complete and links to the final', () => {
+    assert.match(html, /Турнир завершён/);
+    assert.doesNotMatch(html, /регистрация открыта|Регистрация откроется позже|Зарегистрироваться на Серию/i);
+    const links = imafiaLinks(html);
+    assert.ok(links.every(link => !link.text.startsWith('Зарегистрироваться')));
+    const finalLinks = links.filter(link => link.text === 'Результаты финала');
+    assert.equal(finalLinks.length, page === 'landing' ? 1 : 3);
+    for (const link of finalLinks) assert.equal(link.href, 'https://imafia.org/tournament/1754');
+  });
+}
 
-test('event page: every registration button leads to the same tournament', () => {
-  const links = registrationLinks(eventPage);
-  // hero CTA + the row of the open series
-  assert.equal(links.length, 2);
-  assert.equal(new Set(links.map((link) => link.href)).size, 1);
-  assert.match(links[0].href, /^https:\/\/imafia\.org\/tournament\/\d+$/);
-});
-
-test('landing card registers for the same series as the event page', () => {
-  const [cardLink, ...rest] = registrationLinks(landing);
-  assert.ok(cardLink, 'landing card has a registration button');
-  assert.equal(rest.length, 0);
-  assert.equal(cardLink.href, registrationLinks(eventPage)[0].href);
-  assert.deepEqual(openSeries(landing), openSeries(eventPage));
-});
-
-test('live tag names the series that is open for registration', () => {
-  const [series] = openSeries(eventPage);
-  for (const html of [landing, eventPage]) {
-    assert.match(html, new RegExp(`Серия ${series}\\s*·\\s*регистрация открыта`));
-  }
-});
-
-test('finished series link to their own results, not to registration', () => {
-  const results = resultsLinks(eventPage);
-  const registrationUrl = registrationLinks(eventPage)[0].href;
-  assert.equal(results.length, Number(openSeries(eventPage)[0]) - 1);
-  assert.equal(new Set(results.map((link) => link.href)).size, results.length);
-  for (const { href } of results) {
-    assert.match(href, /#tournament-tables$/);
-    assert.ok(!href.startsWith(registrationUrl), `${href} is still open for registration`);
-  }
+test('archived qualifier results retain their original links', () => {
+  const links = imafiaLinks(eventPage).filter(link => link.text === 'Посмотреть результаты');
+  assert.deepEqual(links.map(link => link.href), [
+    'https://imafia.org/tournament/1755#tournament-tables',
+    'https://imafia.org/tournament/1889#tournament-tables',
+  ]);
 });
 
 test('every schedule row has the same cells, so the shared columns line up', () => {
